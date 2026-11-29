@@ -1,0 +1,21 @@
+#python virtual environments
+.env
+.venv/
+venv/
+
+#python cache files
+__pycache__/
+*.pyc
+
+#temporary files
+temp/
+*.log
+
+#local database files
+*.db
+
+#uploaded files
+data/
+
+#VSCode settings
+.vscode/

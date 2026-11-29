@@ -1,0 +1,6 @@
+Flask
+PyMuPDF
+requests
+langchain
+sentence-transformers
+chromadb

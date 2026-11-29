@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}Research AI Assistant{% endblock %}
+
+{% block content %}
+
+    <h1>Research AI Assistant</h1>
+
+    <form method="POST" action="/" enctype="multipart/form-data">
+
+        <div class="mb-3">
+
+            <label for="file" class="form-label">Upload PDF File</label>
+
+            <input type="file" class="form-control" id="file" name="file" accept=".pdf" required>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
+
+    </form>
+
+{% endblock %}
