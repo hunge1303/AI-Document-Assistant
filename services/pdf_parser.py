@@ -1,0 +1,101 @@
+import pymupdf
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+def extract_pages(pdf_path, min_word_count=50):
+    """
+    Extracts text from each page of a PDF file.
+    Returns a list of dictionaries.
+    """
+
+    pages = []
+
+    with pymupdf.open(pdf_path) as doc:
+        for page_number, page in enumerate(doc, start=1):
+            native_text = page.get_text("text").strip()
+
+            #OCR for scanned pages
+            if len(native_text) < min_word_count:
+                try:
+                    tp = page.get_textpage_ocr(lang="eng")
+                    ocr_text = page.get_text("text", textpage=tp).strip()
+                except RuntimeError:
+                    ocr_text = native_text
+
+                if ocr_text:
+                    pages.append({
+                        "page_number": page_number,
+                        "type": "text",
+                        "text": ocr_text
+                    })
+                continue
+
+            #Detect tables
+            tables = page.find_tables()
+            table_rects = [pymupdf.Rect(t.bbox) for t in tables]
+
+            #Extract text blocks and filter out those that overlap with tables
+            text_blocks = []
+            for block in page.get_text('blocks'):
+                if block[6] == 0:
+                    continue
+                    
+                cx = (block[0] + block[2]) / 2
+                cy = (block[1] + block[3]) / 2
+                inside_table = any(r.x0 <= cx <= r.x1 and r.y0 <= cy <= r.y1 for r in table_rects)
+
+                if not inside_table:
+                    text_blocks.append(block[4].strip())
+
+
+            page_text = "\n\n".join(text_blocks)
+
+            if page_text:
+                pages.append({
+                    "page_number": page_number,
+                    "type": "text",
+                    "text": page_text
+                })
+
+            #Store table as markdown
+            for table in tables:
+                md_table = table.to_markdown().strip()
+                if md_table:
+                    pages.append({
+                        "page_number": page_number,
+                        "type": "table",
+                        "text": md_table
+                    })
+
+        return pages
+
+def create_chunks(pages, document_id, filename):
+    splitter = RecursiveCharacterTextSplitter(
+        chunk_size=600,
+        chunk_overlap=60,
+        separators=["\n\n", "\n", " ", ""],
+        length_function=len
+    )
+
+    chunks = []
+    chunk_index = 0
+
+    for page in pages:
+        page_chunks = splitter.split_text(page["text"])
+
+        for page_chunk_index, chunk_text in enumerate(page_chunks):
+            chunk = {
+                "chunk_id": f"{document_id}_c{chunk_index}",
+                "text": chunk_text,
+                "metadata": {
+                    "document_id": document_id,
+                    "filename": filename,
+                    "page_number": page["page_number"],
+                    "type": page["type"],
+                    "chunk_index": chunk_index,
+                    "page_chunk_index": page_chunk_index
+                }
+            }
+
+            chunks.append(chunk)
+            chunk_index += 1
+    return chunks
