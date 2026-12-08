@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify, render_template, send_from_directory,
 from werkzeug.utils import secure_filename
 import pymupdf
 
-from services.chunker import extract_pages, create_chunks
+from services.pdf_parser import extract_pages, create_chunks
 from services.vector_store_chroma import store_chunks, search_chunks
 from services.rag_service import answer_question_with_sources
 

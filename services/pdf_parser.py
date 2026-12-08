@@ -1,24 +1,27 @@
+import os
 import pymupdf
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-def extract_pages(pdf_path, min_word_count=50):
+def extract_pages(pdf_path, min_char_count=50):
     """
     Extracts text from each page of a PDF file.
     Returns a list of dictionaries.
     """
 
     pages = []
+    tessdata = os.getenv('TESSDATA_PREFIX')
 
     with pymupdf.open(pdf_path) as doc:
         for page_number, page in enumerate(doc, start=1):
             native_text = page.get_text("text").strip()
 
             #OCR for scanned pages
-            if len(native_text) < min_word_count:
+            if len(native_text) < min_char_count:
                 try:
-                    tp = page.get_textpage_ocr(lang="eng")
+                    tp = page.get_textpage_ocr(dpi=200, full=True, tessdata=tessdata)
                     ocr_text = page.get_text("text", textpage=tp).strip()
                 except RuntimeError:
+                    print(f"Warning: OCR failed for page {page_number}. Using native text instead.")
                     ocr_text = native_text
 
                 if ocr_text:
@@ -36,7 +39,7 @@ def extract_pages(pdf_path, min_word_count=50):
             #Extract text blocks and filter out those that overlap with tables
             text_blocks = []
             for block in page.get_text('blocks'):
-                if block[6] == 0:
+                if block[6] != 0:
                     continue
                     
                 cx = (block[0] + block[2]) / 2
@@ -66,7 +69,7 @@ def extract_pages(pdf_path, min_word_count=50):
                         "text": md_table
                     })
 
-        return pages
+    return pages
 
 def create_chunks(pages, document_id, filename):
     splitter = RecursiveCharacterTextSplitter(
@@ -83,7 +86,7 @@ def create_chunks(pages, document_id, filename):
         if page['type'] == 'text':
             page_chunks = splitter.split_text(page["text"])
 
-            for page_chunk_index, chunk_text in enumerate(page_chunks):
+            for chunk_text in enumerate(page_chunks):
                 chunk = {
                     "chunk_id": f"{document_id}_c{chunk_index}",
                     "text": chunk_text,
