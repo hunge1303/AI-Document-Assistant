@@ -11,7 +11,7 @@ collection = client.get_or_create_collection(
 def store_chunks(chunks):
     if not chunks:
         return
-
+    
     texts = [chunk['text'] for chunk in chunks]
 
     embeddings = generate_embeddings(texts)

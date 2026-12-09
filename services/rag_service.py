@@ -18,9 +18,9 @@ def retrieve_sources(query, document_id):
         metadata = metadata or {}
 
         sources.append({
-            'source_id': f'S{len(sources) + 1}',
             'chunk_id': chunk_id,
             'text': text,
+            'type': metadata.get('type', 'text'),
             'filename': metadata.get('filename', 'Unknown'),
             'page_number': metadata.get('page_number', 'Unknown'),
         })
@@ -43,10 +43,10 @@ def answer_question_with_sources(question, document_id):
         'answer': answer,
         'sources': [
             {
-                'source_id': source['source_id'],
                 'filename': source['filename'],
                 'page_number': source['page_number'],
-                'text': source['text']
+                'text': source['text'],
+                'type': source['type']
             }
             for source in sources
         ]

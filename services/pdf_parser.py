@@ -86,15 +86,15 @@ def create_chunks(pages, document_id, filename):
         if page['type'] == 'text':
             page_chunks = splitter.split_text(page["text"])
 
-            for chunk_text in enumerate(page_chunks):
+            for chunk_text in page_chunks:
                 chunk = {
                     "chunk_id": f"{document_id}_c{chunk_index}",
                     "text": chunk_text,
                     "metadata": {
                         "document_id": document_id,
                         "filename": filename,
-                        "page_number": page["page_number"],
                         "type": page["type"],
+                        "page_number": page["page_number"],
                         "chunk_index": chunk_index,
                     }
                 }
@@ -108,8 +108,8 @@ def create_chunks(pages, document_id, filename):
                 "metadata": {
                     "document_id": document_id,
                     "filename": filename,
-                    "page_number": page["page_number"],
                     "type": page["type"],
+                    "page_number": page["page_number"],
                     "chunk_index": chunk_index,
                 }
             }

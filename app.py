@@ -75,7 +75,7 @@ def process_file():
             os.replace(temp_path, stored_pdf_path)
         
         except Exception as e:
-            app.logger.error(f"Error processing file: {e}")
+            app.logger.exception(f"Error processing file: {e}")
             return jsonify({'error': 'Error processing file'}), 500
         
         finally:
@@ -113,7 +113,7 @@ def ask_question():
         result = answer_question_with_sources(question.strip(), document_id)
         return jsonify(result), 200
     except Exception:
-        app.log_exception("Error answering question")
+        app.logger.exception("Error answering question")
         return jsonify({'error': 'Error answering question'}), 502
 
 
