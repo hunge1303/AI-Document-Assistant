@@ -73,8 +73,8 @@ def extract_pages(pdf_path, min_char_count=50):
 
 def create_chunks(pages, document_id, filename):
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=600,
-        chunk_overlap=60,
+        chunk_size=1000,
+        chunk_overlap=100,
         separators=["\n\n", "\n", " ", ""],
         length_function=len
     )

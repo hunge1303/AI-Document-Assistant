@@ -23,7 +23,7 @@ def store_chunks(chunks):
         metadatas=[chunk['metadata'] for chunk in chunks]
     )
 
-def search_chunks(query, document_id, n_results=5):
+def search_chunks(query, document_id, n_results=8):
     query_embedding = generate_embeddings([query])[0]
 
     results = collection.query(
