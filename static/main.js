@@ -22,7 +22,7 @@ function showSources(sources, container) {
         card.className = 'card card-body mb-2';
 
         const heading = document.createElement('strong');
-        heading.textContent = `${source.filename}, page ${source.page_number}`;
+        heading.textContent = `[${source.source_id}] ${source.filename}, page ${source.page_number}`;
 
         const excerpt = document.createElement('p');
         excerpt.className = 'mb-0 small'
