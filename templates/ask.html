@@ -1,27 +1,35 @@
 {% extends "layout.html" %}
 
-{% block title %}Research AI Assistant{% endblock %}
+{% block title %}AI Document Assistant{% endblock %}
 
 {% block content %}
 
     <h1>Document AI Assistant</h1>
     <p class="text-muted">Document: {{ filename }}</p>
 
-    <form id="ask-form" data-document-id="{{ document_id }}">
+    <div id="main-container">
+        <section id="viewer-panel">
+            <div id="pdf-viewer"></div>
+        </section>
 
-        <div class="mb-3">
+        <section id="chat-panel">
+            <button id="toggle-viewer" type="button" class="btn btn-secondary">Open Document</button>
+            <form id="ask-form" data-document-id="{{ document_id }}">
 
-            <label for="question" class="form-label">Enter your question</label>
+                <div class="mb-3">
 
-            <input type="text" class="form-control" id="question" name="question" required>
+                    <label for="question" class="form-label">Enter your question</label>
 
-        </div>
+                    <input type="text" class="form-control" id="question" name="question" required>
 
-        <button type="submit" class="btn btn-primary" id="ask-button">Submit</button>
+                </div>
 
-    </form>
+                <button type="submit" class="btn btn-primary" id="ask-button">Submit</button>
 
-    <div id="pdf-viewer"></div>
+            </form>
+        </section>
+    </div>
+    
     <div id="answer" class="mt-4" style="white-space: pre-wrap;"></div>
     <div id="source" class="mt-3"></div>
     <script>

@@ -1,6 +1,22 @@
+#main-container {
+    display: flex;
+    gap: 2rem;
+    height: 85vh;
+}
+
+#viewer-panel {
+    flex: 1;
+    display: none;
+}
+
+#chat-panel {
+    flex: 1;
+    overflow-y: auto;
+}
+
 #pdf-viewer {
     height: 400px;
-    width: 50%;
+    width: 100%;
     margin-top: 10px;
     overflow-y: auto;
     border: 5px solid #ccc;

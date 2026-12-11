@@ -82,7 +82,6 @@ def process_file():
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
-        print(f"Document {filename} processed successfully with ID: {document_id}")
         return render_template('ask.html', document_id=document_id, filename=filename)
     return render_template('index.html')
 

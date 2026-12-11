@@ -68,3 +68,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+const toggleBtn = document.getElementById('toggle-viewer');
+const viewerPanel = document.getElementById('viewer-panel');
+
+function toggleViewer() {
+    viewerPanel.style.display = "block";
+    toggleBtn.textContent = "Close Document";
+}
+
+toggleBtn.addEventListener('click', () => {
+    const isVisible = viewerPanel.style.display === "block";
+    viewerPanel.style.display = isVisible ? "none" : "block";
+    toggleBtn.textContent = isVisible ? "Open Document" : "Close Document";
+});
+
+openViewer();
