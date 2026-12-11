@@ -21,7 +21,6 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
     sources = []
 
     if total_chars <= FULL_DOC_CHAR_LIMIT:
-        print('Using all chunks for context')
         for chunk in all_chunks:
             sources.append({
                 'source_id': len(sources) + 1,

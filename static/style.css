@@ -1,0 +1,15 @@
+#pdf-viewer {
+    height: 400px;
+    width: 50%;
+    margin-top: 10px;
+    overflow-y: auto;
+    border: 5px solid #ccc;
+    background-color: #888;
+}
+
+#pdf-viewer canvas {
+    display: block;
+    margin: 8px auto;
+    max-width: 100%;
+    height: auto;
+}

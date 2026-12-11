@@ -4,3 +4,4 @@ requests
 langchain
 sentence-transformers
 chromadb
+tesseract

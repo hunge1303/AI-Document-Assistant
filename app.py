@@ -15,7 +15,7 @@ app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'temp'
 app.config['CHUNKS_FOLDER'] = 'data/chunks'
 app.config['PDF_FOLDER'] = os.path.join(app.root_path, 'data', 'pdfs')
-
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB limit
 
 
 @app.route('/', methods=['GET', 'POST'])
@@ -82,6 +82,7 @@ def process_file():
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
+        print(f"Document {filename} processed successfully with ID: {document_id}")
         return render_template('ask.html', document_id=document_id, filename=filename)
     return render_template('index.html')
 
@@ -125,7 +126,6 @@ def view_pdf(document_id):
     return send_from_directory(
         app.config['PDF_FOLDER'],
         f"{document_id}.pdf",
-        mimetype='application/pdf',
         as_attachment=False
         )
 
