@@ -1,3 +1,8 @@
+import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs';
+
+globalThis.pdfjsLib = pdfjsLib;
+const pdfjsViewer = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf_viewer.mjs')
+
 async function askQuestion(documentId, question) {
     const response = await fetch('/ask', {
         method: 'POST',
@@ -75,9 +80,9 @@ document.addEventListener('DOMContentLoaded', () => {
 const toggleBtn = document.getElementById('toggle-viewer');
 const viewerPanel = document.getElementById('viewer-panel');
 
-function toggleViewer() {
+function openViewer() {
     viewerPanel.style.display = "block";
-    toggleBtn.textContent = "Close Document";
+    toggleBtn.textContent = "Close Document"
 }
 
 toggleBtn.addEventListener('click', () => {
@@ -86,12 +91,29 @@ toggleBtn.addEventListener('click', () => {
     toggleBtn.textContent = isVisible ? "Open Document" : "Close Document";
 });
 
+const eventBus = new pdfjsViewer.EventBus();
 function jumpToSource(pageNumber, snippet) {
+    if (viewerPanel.style.display !== 'block') openViewer();
+
     const pdfViewer = document.getElementById('pdf-viewer');
     if (pageNumber > 0 && pageNumber <= pdfViewer.children.length) {
         const targetPage = pdfViewer.children[pageNumber - 1];
         targetPage.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else {
         console.error('Invalid page number:', pageNumber);
+    }
+
+    if (snippet && eventBus) {
+        eventBus.dispatch('find', {
+            type: '',
+            query: snippet,
+            caseSensitive: false,
+            phraseSearch: true,
+            highlightAll: true,
+            findPrevious: false,
+        });
+    }
+    else {
+        console.error('Snippet is empty or eventBus is not defined.');
     }
 }
