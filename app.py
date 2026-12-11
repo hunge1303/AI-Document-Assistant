@@ -58,6 +58,8 @@ def process_file():
                 "chunks": chunks
             }
 
+            sources = [{"page": page["page_number"], "snippet": page["snippet"]} for page in pages]
+
             output_path = os.path.join(app.config['CHUNKS_FOLDER'], f"{document_id}.json")
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
@@ -82,7 +84,7 @@ def process_file():
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
-        return render_template('ask.html', document_id=document_id, filename=filename)
+        return render_template('ask.html', document_id=document_id, filename=filename, sources=sources)
     return render_template('index.html')
 
 

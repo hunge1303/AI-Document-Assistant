@@ -28,7 +28,8 @@ def extract_pages(pdf_path, min_char_count=50):
                     pages.append({
                         "page_number": page_number,
                         "type": "text",
-                        "text": ocr_text
+                        "text": ocr_text,
+                        "snippet": " ".join(ocr_text.split()[:5])
                     })
                 continue
 
@@ -56,7 +57,8 @@ def extract_pages(pdf_path, min_char_count=50):
                 pages.append({
                     "page_number": page_number,
                     "type": "text",
-                    "text": page_text
+                    "text": page_text,
+                    "snippet": " ".join(page_text.split()[:5])
                 })
 
             #Store table as markdown
@@ -66,7 +68,8 @@ def extract_pages(pdf_path, min_char_count=50):
                     pages.append({
                         "page_number": page_number,
                         "type": "table",
-                        "text": md_table
+                        "text": md_table,
+                        "snippet": " ".join(md_table.split()[:5])
                     })
 
     return pages
@@ -90,6 +93,7 @@ def create_chunks(pages, document_id, filename):
                 chunk = {
                     "chunk_id": f"{document_id}_c{chunk_index}",
                     "text": chunk_text,
+                    "snippet": " ".join(chunk_text.split()[:5]),
                     "metadata": {
                         "document_id": document_id,
                         "filename": filename,
@@ -105,6 +109,7 @@ def create_chunks(pages, document_id, filename):
             chunk = {
                 "chunk_id": f"{document_id}_c{chunk_index}",
                 "text": page["text"],
+                "snippet": " ".join(page["text"].split()[:5]),
                 "metadata": {
                     "document_id": document_id,
                     "filename": filename,

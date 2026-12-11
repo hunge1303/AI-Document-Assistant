@@ -20,6 +20,7 @@ function showSources(sources, container) {
     for (const source of sources) {
         const card = document.createElement('div');
         card.className = 'card card-body mb-2';
+        card.id = 'sourceCard';
 
         const heading = document.createElement('strong');
         heading.textContent = `[${source.source_id}] ${source.filename}, page ${source.page_number}`;
@@ -30,6 +31,8 @@ function showSources(sources, container) {
 
         card.append(heading, excerpt);
         container.appendChild(card);
+
+        card.addEventListener('click', () => jumpToSource(source.page_number, source.snippet));
     }
 }
 
@@ -83,4 +86,12 @@ toggleBtn.addEventListener('click', () => {
     toggleBtn.textContent = isVisible ? "Open Document" : "Close Document";
 });
 
-openViewer();
+function jumpToSource(pageNumber, snippet) {
+    const pdfViewer = document.getElementById('pdf-viewer');
+    if (pageNumber > 0 && pageNumber <= pdfViewer.children.length) {
+        const targetPage = pdfViewer.children[pageNumber - 1];
+        targetPage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+        console.error('Invalid page number:', pageNumber);
+    }
+}
