@@ -7,6 +7,19 @@
 #viewer-panel {
     flex: 1;
     display: none;
+    position: relative;
+}
+
+#viewer-container {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
+    background-color: #888;
+    border: 5px solid #ccc;
+}
+
+#viewer-container .page {
+    box-sizing: content-box;
 }
 
 #chat-panel {
@@ -14,26 +27,10 @@
     overflow-y: auto;
 }
 
-#pdf-viewer {
-    height: 400px;
-    width: 100%;
-    margin-top: 10px;
-    overflow-y: auto;
-    border: 5px solid #ccc;
-    background-color: #888;
-}
-
-#pdf-viewer canvas {
-    display: block;
-    margin: 8px auto;
-    max-width: 100%;
-    height: auto;
-}
-
-#sourceCard {
+.source-card {
     cursor: pointer;
 }
 
-#sourceCard:hover {
+.source-card:hover {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }

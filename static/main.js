@@ -1,7 +1,10 @@
 import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs';
 
 globalThis.pdfjsLib = pdfjsLib;
-const pdfjsViewer = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf_viewer.mjs')
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs'
+
+let jumpToSource = () => console.error('PDF viewer is not available on this page');
 
 async function askQuestion(documentId, question) {
     const response = await fetch('/ask', {
@@ -17,7 +20,6 @@ async function askQuestion(documentId, question) {
     if (!response.ok) {
         throw new Error(data.error || 'An error occurred while asking the question.');
     }
-
     return data;
 }
 
@@ -25,7 +27,7 @@ function showSources(sources, container) {
     for (const source of sources) {
         const card = document.createElement('div');
         card.className = 'card card-body mb-2';
-        card.id = 'sourceCard';
+        card.classList.add('source-card');
 
         const heading = document.createElement('strong');
         heading.textContent = `[${source.source_id}] ${source.filename}, page ${source.page_number}`;
@@ -41,79 +43,108 @@ function showSources(sources, container) {
     }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('main.js loaded');
 
-    const form = document.getElementById('ask-form');
+console.log('main.js loaded');
 
-    if (form) {
-        const input = document.getElementById('question');
-        const button = document.getElementById('ask-button');
-        const answerContainer = document.getElementById('answer');
-        const sourceContainer = document.getElementById('source');
+const form = document.getElementById('ask-form');
 
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
+if (form) {
+    const input = document.getElementById('question');
+    const button = document.getElementById('ask-button');
+    const answerContainer = document.getElementById('answer');
+    const sourceContainer = document.getElementById('source');
 
-            const question = input.value.trim();
-            if (!question) {
-                return;
-            }
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
 
-            button.disabled = true;
-            answerContainer.textContent = 'Thinking...';
-            sourceContainer.replaceChildren();
+        const question = input.value.trim();
+        if (!question) {
+            return;
+        }
 
-            try {
-                const data = await askQuestion(form.dataset.documentId, question);
-                answerContainer.textContent = data.answer;
-                showSources(data.sources, sourceContainer);
-            } catch (error) {
-                answerContainer.textContent = `Error: ${error.message}`;
-            } finally {
-                button.disabled = false;
-            }
-        });
-    }
-});
+        button.disabled = true;
+        answerContainer.textContent = 'Thinking...';
+        sourceContainer.replaceChildren();
 
-const toggleBtn = document.getElementById('toggle-viewer');
-const viewerPanel = document.getElementById('viewer-panel');
-
-function openViewer() {
-    viewerPanel.style.display = "block";
-    toggleBtn.textContent = "Close Document"
+        try {
+            const data = await askQuestion(form.dataset.documentId, question);
+            answerContainer.textContent = data.answer;
+            console.log(data.sources)
+            showSources(data.sources, sourceContainer);
+        } catch (error) {
+            answerContainer.textContent = `Error: ${error.message}`;
+        } finally {
+            button.disabled = false;
+        }
+    });
 }
 
-toggleBtn.addEventListener('click', () => {
-    const isVisible = viewerPanel.style.display === "block";
-    viewerPanel.style.display = isVisible ? "none" : "block";
-    toggleBtn.textContent = isVisible ? "Open Document" : "Close Document";
-});
+const pdfjsViewer = await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf_viewer.mjs')
+if (document.getElementById('viewer-panel')) {
+    const toggleBtn = document.getElementById('toggle-viewer');
+    const viewerPanel = document.getElementById('viewer-panel');
+    const eventBus = new pdfjsViewer.EventBus();
+    const linkService = new pdfjsViewer.PDFLinkService({ eventBus });
+    const findController = new pdfjsViewer.PDFFindController({ linkService, eventBus });
 
-const eventBus = new pdfjsViewer.EventBus();
-function jumpToSource(pageNumber, snippet) {
-    if (viewerPanel.style.display !== 'block') openViewer();
+    const pdfViewer = new pdfjsViewer.PDFViewer({
+        container: document.getElementById('viewer-container'),
+        viewer: document.getElementById('pdf-viewer'),
+        eventBus,
+        linkService,
+        findController,
+    });
+    linkService.setViewer(pdfViewer);
 
-    const pdfViewer = document.getElementById('pdf-viewer');
-    if (pageNumber > 0 && pageNumber <= pdfViewer.children.length) {
-        const targetPage = pdfViewer.children[pageNumber - 1];
-        targetPage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else {
-        console.error('Invalid page number:', pageNumber);
+    eventBus.on('pagesinit', () => {
+        pdfViewer.currentScaleValue = 'page-width';
+    });
+
+    const pdfDocument = await pdfjsLib.getDocument({ url: viewerPanel.dataset.pdfUrl }).promise;
+    pdfViewer.setDocument(pdfDocument);
+    linkService.setDocument(pdfDocument);
+
+    function openViewer() {
+        viewerPanel.style.display = 'block';
+        toggleBtn.textContent = "Close Document"
+        pdfViewer.currentScaleValue = 'page-width';
     }
 
-    if (snippet && eventBus) {
-        eventBus.dispatch('find', {
-            type: '',
-            query: snippet,
-            caseSensitive: false,
-            phraseSearch: true,
-            highlightAll: true,
-            findPrevious: false,
-        });
+    function closeViewer() {
+        viewerPanel.style.display = 'none';
+        toggleBtn.textContent = 'Open Document';
     }
-    else {
-        console.error('Snippet is empty or eventBus is not defined.');
+
+    toggleBtn.addEventListener('click', () => {
+        if (viewerPanel.style.display === 'block') {
+            closeViewer();
+        } else {
+            openViewer();
+        }
+    });
+
+    jumpToSource = function (pageNumber, snippet) {
+        if (viewerPanel.style.display !== 'block') openViewer();
+
+        if (pageNumber > 0 && pageNumber <= pdfViewer.pagesCount) {
+            pdfViewer.currentPageNumber = pageNumber;
+        } else {
+            console.error('Invalid page number:', pageNumber);
+        }
+
+        if (snippet) {
+            eventBus.dispatch('find', {
+                source: window,
+                type: '',
+                query: snippet,
+                caseSensitive: false,
+                phraseSearch: true,
+                highlightAll: true,
+                findPrevious: false,
+            });
+        }
+        else {
+            console.error('Cannot find snippet');
+        }
     }
 }

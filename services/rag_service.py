@@ -26,6 +26,7 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
                 'source_id': len(sources) + 1,
                 'chunk_id': chunk['chunk_id'],
                 'text': chunk['text'],
+                'snippet': chunk['snippet'],
                 'type': chunk['metadata'].get('type', 'text'),
                 'filename': chunk['metadata'].get('filename', 'Unknown'),
                 'page_number': chunk['metadata'].get('page_number', 'Unknown'),
@@ -37,9 +38,10 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
 
         ids = selected_chunks['ids'][0]
         documents = selected_chunks['documents'][0]
+        snippets = selected_chunks['snippet'][0]
         metadatas = selected_chunks['metadatas'][0]
 
-        for chunk_id, text, metadata in zip(ids, documents, metadatas):
+        for chunk_id, text, snippet, metadata in zip(ids, documents, snippets, metadatas):
             if not text or not text.strip():
                 continue  # skip empty or whitespace-only text
 
@@ -49,6 +51,7 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
                 'source_id': len(sources) + 1,
                 'chunk_id': chunk_id,
                 'text': text,
+                'snippet': snippet,
                 'type': metadata.get('type', 'text'),
                 'filename': metadata.get('filename', 'Unknown'),
                 'page_number': metadata.get('page_number', 'Unknown'),
@@ -76,6 +79,7 @@ def answer_question_with_sources(question, document_id):
                 'filename': source['filename'],
                 'page_number': source['page_number'],
                 'text': source['text'],
+                'snippet': source['snippet'],
                 'type': source['type']
             }
             for source in sources
