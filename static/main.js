@@ -6,6 +6,22 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs
 
 let jumpToSource = () => console.error('PDF viewer is not available on this page');
 
+function cleanSnippet(snippet) {
+    if (!snippet.includes('|')) return snippet;
+
+    const cells = snippet
+        .replace(/<br\s*\/?>/gi, ' ')
+        .split(/\||\r?\n/)
+        .map(cell => cell.replace(/[*_'*]/g, '').replace(/\s+/g, ' ').trim())
+        .filter(cell => cell && !/^:?-{2,}:?$/.test(cell));
+    
+    if (cells.length === 0) return '';
+
+    return cells.reduce((longest, cell) =>
+        cell.length > longest.length ? cell : longest
+    );
+}
+
 async function askQuestion(documentId, question) {
     const response = await fetch('/ask', {
         method: 'POST',
@@ -69,7 +85,7 @@ if (form) {
         try {
             const data = await askQuestion(form.dataset.documentId, question);
             answerContainer.textContent = data.answer;
-            console.log(data.sources)
+            answerContainer.scrollIntoView({ behavior: 'smooth' });
             showSources(data.sources, sourceContainer);
         } catch (error) {
             answerContainer.textContent = `Error: ${error.message}`;
@@ -132,11 +148,13 @@ if (document.getElementById('viewer-panel')) {
             console.error('Invalid page number:', pageNumber);
         }
 
-        if (snippet) {
+        const query = snippet ? cleanSnippet(snippet) : '';
+
+        if (query) {
             eventBus.dispatch('find', {
                 source: window,
                 type: '',
-                query: snippet,
+                query: query,
                 caseSensitive: false,
                 phraseSearch: true,
                 highlightAll: true,
