@@ -93,11 +93,11 @@ def create_chunks(pages, document_id, filename):
                 chunk = {
                     "chunk_id": f"{document_id}_c{chunk_index}",
                     "text": chunk_text,
-                    "snippet": " ".join(chunk_text.split()[:5]),
                     "metadata": {
                         "document_id": document_id,
                         "filename": filename,
                         "type": page["type"],
+                        "snippet": page["snippet"],
                         "page_number": page["page_number"],
                         "chunk_index": chunk_index,
                     }
@@ -109,11 +109,11 @@ def create_chunks(pages, document_id, filename):
             chunk = {
                 "chunk_id": f"{document_id}_c{chunk_index}",
                 "text": page["text"],
-                "snippet": " ".join(page["text"].split()[:5]),
                 "metadata": {
                     "document_id": document_id,
                     "filename": filename,
                     "type": page["type"],
+                    "snippet": page["snippet"],
                     "page_number": page["page_number"],
                     "chunk_index": chunk_index,
                 }

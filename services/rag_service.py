@@ -32,16 +32,14 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
                 'page_number': chunk['metadata'].get('page_number', 'Unknown'),
             })
     else:
-        print('Using relevant chunks for context')
         #retrieve relevant document chunks from the vector store
         selected_chunks = search_chunks(query, document_id)
 
         ids = selected_chunks['ids'][0]
         documents = selected_chunks['documents'][0]
-        snippets = selected_chunks['snippet'][0]
         metadatas = selected_chunks['metadatas'][0]
 
-        for chunk_id, text, snippet, metadata in zip(ids, documents, snippets, metadatas):
+        for chunk_id, text, metadata in zip(ids, documents, metadatas):
             if not text or not text.strip():
                 continue  # skip empty or whitespace-only text
 
@@ -51,7 +49,7 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
                 'source_id': len(sources) + 1,
                 'chunk_id': chunk_id,
                 'text': text,
-                'snippet': snippet,
+                'snippet': metadata.get('snippet', 'text'),
                 'type': metadata.get('type', 'text'),
                 'filename': metadata.get('filename', 'Unknown'),
                 'page_number': metadata.get('page_number', 'Unknown'),
