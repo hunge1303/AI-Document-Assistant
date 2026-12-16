@@ -24,7 +24,7 @@ I built this as my final project for Harvard's CS50 course, and to learn how AI 
 
 | Upload page | Asking a question | Answer | Sources |
 | --- | --- | --- | --- |
-| ![Upload page](screenshots/upload.png) | ![Query page](screenshots/query.png) | ![Answer](screenshots/answer.png) | ![Sources](screenshots/Source.png) |
+| ![Upload page](screenshots/Upload.png) | ![Query page](screenshots/Query.png) | ![Answer](screenshots/Answer.png) | ![Sources](screenshots/Source.png) |
 
 ## How it works
 
