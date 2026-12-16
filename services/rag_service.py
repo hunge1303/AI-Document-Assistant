@@ -2,8 +2,9 @@ import os
 import json
 from services.vector_store_chroma import search_chunks
 from services.llm_service import answer_question
+from config import CHUNKS_FOLDER
 
-CHUNKS_FOLDER = 'data/chunks'
+CHUNKS_FOLDER = CHUNKS_FOLDER
 FULL_DOC_CHAR_LIMIT = 10000
 
 def load_all_chunks(document_id):
@@ -26,7 +27,7 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
                 'source_id': len(sources) + 1,
                 'chunk_id': chunk['chunk_id'],
                 'text': chunk['text'],
-                'snippet': chunk['snippet'],
+                'snippet': chunk['metadata'].get('snippet', 'text'),
                 'type': chunk['metadata'].get('type', 'text'),
                 'filename': chunk['metadata'].get('filename', 'Unknown'),
                 'page_number': chunk['metadata'].get('page_number', 'Unknown'),

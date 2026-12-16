@@ -6,6 +6,7 @@ import re
 from flask import Flask, request, jsonify, render_template, send_from_directory, abort
 from werkzeug.utils import secure_filename
 import pymupdf
+from config import CHUNKS_FOLDER
 
 from services.pdf_parser import extract_pages, create_chunks
 from services.vector_store_chroma import store_chunks, search_chunks
@@ -13,7 +14,7 @@ from services.rag_service import answer_question_with_sources
 
 app = Flask(__name__)
 app.config['UPLOAD_FOLDER'] = 'temp'
-app.config['CHUNKS_FOLDER'] = 'data/chunks'
+app.config['CHUNKS_FOLDER'] = CHUNKS_FOLDER
 app.config['PDF_FOLDER'] = os.path.join(app.root_path, 'data', 'pdfs')
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16 MB limit
 
@@ -84,7 +85,7 @@ def process_file():
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
-        return render_template('ask.html', document_id=document_id, filename=filename, sources=sources)
+        return render_template('ask.html', document_id=document_id, filename=filename)
     return render_template('index.html')
 
 

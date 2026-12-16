@@ -1,10 +1,11 @@
+import os
 import anthropic
 from dotenv import load_dotenv
 
 load_dotenv()
 client = anthropic.Anthropic()
 
-MODEL = "claude-haiku-5-5"
+MODEL = os.getenv('MODEL_NAME', 'claude-haiku-5-5')
 SYSTEM_PROMPT = """
 You are an AI Document Assistant.
 

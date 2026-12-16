@@ -19,3 +19,6 @@ data/
 
 #VSCode settings
 .vscode/
+
+#test files
+tests/
