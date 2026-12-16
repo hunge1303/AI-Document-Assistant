@@ -29,7 +29,7 @@ def extract_pages(pdf_path, min_char_count=50):
                         "page_number": page_number,
                         "type": "text",
                         "text": ocr_text,
-                        "snippet": " ".join(ocr_text.split()[:5])
+                        "snippet": " ".join(ocr_text.split()[5:10])
                     })
                 continue
 
@@ -58,7 +58,7 @@ def extract_pages(pdf_path, min_char_count=50):
                     "page_number": page_number,
                     "type": "text",
                     "text": page_text,
-                    "snippet": " ".join(page_text.split()[:5])
+                    "snippet": " ".join(page_text.split()[5:10])
                 })
 
             #Store table as markdown
@@ -69,7 +69,7 @@ def extract_pages(pdf_path, min_char_count=50):
                         "page_number": page_number,
                         "type": "table",
                         "text": md_table,
-                        "snippet": " ".join(md_table.split()[:5])
+                        "snippet": " ".join(md_table.split()[5:10])
                     })
 
     return pages

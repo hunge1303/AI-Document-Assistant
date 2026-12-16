@@ -144,6 +144,7 @@ if (document.getElementById('viewer-panel')) {
 
         if (pageNumber > 0 && pageNumber <= pdfViewer.pagesCount) {
             pdfViewer.currentPageNumber = pageNumber;
+            viewerPanel.scrollIntoView({ behavior: 'smooth' });
         } else {
             console.error('Invalid page number:', pageNumber);
         }
