@@ -2,7 +2,7 @@
 
 AI Document Assistant is a web application where you can upload and ask questions about your PDFs and get answers that cite their sources.
 
-#### Video Demo: <URL — add after recording>
+#### Video Demo: https://youtu.be/A0aFfnRU9nA
 
 ## Description
 
