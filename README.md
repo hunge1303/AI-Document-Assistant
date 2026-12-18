@@ -97,7 +97,7 @@ Create a `.env` file in the project root:
 
 ```
 ANTHROPIC_API_KEY=your-key-here
-TESSDATA=C:/Program Files/Tesseract-OCR/tessdata
+TESSDATA_PREFIX=C:/Program Files/Tesseract-OCR/tessdata
 ```
 
 `TESSDATA` must point to the `tessdata` folder of your Tesseract installation. The app uses English language data.
