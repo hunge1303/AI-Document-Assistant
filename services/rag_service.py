@@ -12,7 +12,7 @@ def load_all_chunks(document_id):
     with open(path, 'r', encoding='utf-8') as f:
         return json.load(f).get('chunks', [])
 
-def retrieve_sources(query, document_id, top_k=8, window=1):
+def retrieve_sources(query, document_id, top_k=8):
     all_chunks = load_all_chunks(document_id)
     if not all_chunks:
         return []
@@ -34,7 +34,7 @@ def retrieve_sources(query, document_id, top_k=8, window=1):
             })
     else:
         #retrieve relevant document chunks from the vector store
-        selected_chunks = search_chunks(query, document_id)
+        selected_chunks = search_chunks(query, document_id, n_results=top_k)
 
         ids = selected_chunks['ids'][0]
         documents = selected_chunks['documents'][0]

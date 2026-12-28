@@ -3,7 +3,7 @@ import anthropic
 from dotenv import load_dotenv
 
 load_dotenv()
-client = anthropic.Anthropic()
+client = anthropic.Anthropic(timeout=120)
 
 MODEL = os.getenv('MODEL_NAME', 'claude-haiku-5-5')
 SYSTEM_PROMPT = """
@@ -42,7 +42,7 @@ def answer_question(question, sources):
             messages=[{
                 'role': 'user',
                 'content': f'Context: {context}\n\nQuestion: {question}',
-            }]
+            }],
         )
 
         text = ''.join(

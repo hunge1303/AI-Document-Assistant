@@ -59,8 +59,6 @@ def process_file():
                 "chunks": chunks
             }
 
-            sources = [{"page": page["page_number"], "snippet": page["snippet"]} for page in pages]
-
             output_path = os.path.join(app.config['CHUNKS_FOLDER'], f"{document_id}.json")
             os.makedirs(os.path.dirname(output_path), exist_ok=True)
 
