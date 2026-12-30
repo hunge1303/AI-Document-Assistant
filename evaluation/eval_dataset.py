@@ -27,23 +27,26 @@ Now here is the context.
 Context: {context}\n
 Output:::
 """
-N_GENERATIONS = 50
+N_GENERATIONS = 2
 
 
 def call_llm(message):
-    model = "claude-sonnet-5-6"
+    model = "claude-opus-5-6"
     try:
         response = client.messages.create(
             model=model,
-            max_tokens=1000,
-            messages={
+            max_tokens=2000,
+            messages=[{
                 "role": "user",
                 "content": message
-            }
+            }]
         )
+        text = ''.join(block.text for block in response.content if block.type == "text").strip()
+        if not text:
+            raise RuntimeError("No text returned from model")
     except anthropic.APIError as e:
         print("Something went wrong calling the model")
-    return response.content[0].text
+    return text
 
 filename = "HerdBehavioranditsEffect.pdf"
 path = os.path.join("evaluation", filename)
@@ -53,22 +56,28 @@ try:
     pages = extract_pages(path)
 
     chunks = create_chunks(pages, 0, filename)
-    print(chunks[0])
-    # for sampled_context in random.sample(chunks, N_GENERATIONS):
-    #     output_QA_couple = call_llm(QA_generation_prompt.format(context=sampled_context.text))
+    
+    for sampled_context in random.sample(chunks, N_GENERATIONS):
+        output_QA_couple = call_llm(QA_generation_prompt.format(context=sampled_context["text"]))
+        print(output_QA_couple)
 
-    #     try:
-    #         question = output_QA_couple.split("Factoid question: ")[-1].split("Answer: ")[0]
-    #         answer = output_QA_couple.split("Answer: ")[-1]
-    #         outputs.append(
-    #             {
-    #                 "context": sampled_context.text,
-    #                 "question": question,
-    #                 "answer": answer,
-    #                 "source_doc": sampled_context.metadata["filename"]
-    #             }
-    #         )
-    #     except:
-    #         continue
-except:
-    print("Error")
+        try:
+            question = output_QA_couple.split("Factoid question: ")[-1].split("\n")[0]
+            print(f"Question: {question}")
+            answer = output_QA_couple.split("Answer: ")[-1]
+            print(f"Answer: {answer}")
+            assert len(answer) < 300, "Answer is too long"
+            outputs.append(
+                {
+                    "context": sampled_context["text"],
+                    "question": question,
+                    "answer": answer,
+                    "source": f"Page: {sampled_context["metadata"]["page_number"]}"
+                }
+            )
+        except:
+            continue
+    if outputs:
+        print(outputs[0])
+except Exception as e:
+    print(f"Error: {e}")
