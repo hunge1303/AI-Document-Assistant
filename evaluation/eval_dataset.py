@@ -2,36 +2,32 @@ import os
 from dotenv import load_dotenv
 import anthropic
 from werkzeug.utils import secure_filename
+from pathlib import Path
 import random
+import json
 from services.pdf_parser import extract_pages, create_chunks
 # from services.embeddings import generate_embeddings
 # from services.vector_store_chroma import store_chunks, search_chunks
 # from services.rag_service import retrieve_sources, answer_question_with_sources
 
 load_dotenv()
+PROMTPS_DIR = Path(__file__).parent / "prompts"
 client = anthropic.Anthropic(timeout=120)
-QA_generation_prompt = """
-Your task is to write a factoid question and an answer given a context.
-Your factoid question should be answerable with a specific, concise piece of factual information from the context.
-Your factoid question should be formulated in the same style as questions users could ask in a search engine.
-This means that your factoid question MUST NOT mention something like "according to the passage" or "context".
 
-Provide your answer as follows:
+def load_prompt(filename: str):
+    return (PROMTPS_DIR / filename).read_text(encoding="utf-8")
 
-Output:::
-Factoid question: (your factoid question)
-Answer: (your answer to the factoid question)
-
-Now here is the context.
-
-Context: {context}\n
-Output:::
-"""
+QA_generation_prompt = load_prompt("generation.md")
 N_GENERATIONS = 2
 
+question_groundedness_critique_prompt = load_prompt("groundedness.md")
+
+question_relevance_critique_prompt = load_prompt("relevance.md")
+
+question_standalone_critique_prompt = load_prompt("standalone.md")
 
 def call_llm(message):
-    model = "claude-opus-5-6"
+    model = "claude-sonnet-5-6"
     try:
         response = client.messages.create(
             model=model,
@@ -42,10 +38,10 @@ def call_llm(message):
             }]
         )
         text = ''.join(block.text for block in response.content if block.type == "text").strip()
-        if not text:
-            raise RuntimeError("No text returned from model")
     except anthropic.APIError as e:
-        print("Something went wrong calling the model")
+            print("Something went wrong calling the model")
+    if not text:
+        raise RuntimeError("No text returned from model")
     return text
 
 filename = "HerdBehavioranditsEffect.pdf"
@@ -58,7 +54,7 @@ try:
     chunks = create_chunks(pages, 0, filename)
     
     for sampled_context in random.sample(chunks, N_GENERATIONS):
-        output_QA_couple = call_llm(QA_generation_prompt.format(context=sampled_context["text"]))
+        output_QA_couple = call_llm(QA_generation_prompt.replace("{context}", sampled_context["text"]))
         print(output_QA_couple)
 
         try:
@@ -77,7 +73,5 @@ try:
             )
         except:
             continue
-    if outputs:
-        print(outputs[0])
 except Exception as e:
     print(f"Error: {e}")
