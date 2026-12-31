@@ -93,6 +93,22 @@ try:
                 system=question_standalone_critique_prompt
             )
         }
-        print(evaluations)
+        
+        try:
+            for criterion, evaluation in evaluations.items():
+                score, eval = (
+                    int(evaluation.split("total_rating: ")[-1].strip()),
+                    evaluation.split("total_rating: ")[-2].split("evaluation: ")[1],
+                )
+                output.update(
+                    {
+                        f"{criterion}_score": score,
+                        f"{criterion}_eval": eval,
+                    }
+                )
+                print(f"{criterion}_score: {score}")
+                print(f"{criterion}_eval: {eval}")
+        except Exception as e:
+            continue
 except Exception as e:
     print(f"Error: {e}")
