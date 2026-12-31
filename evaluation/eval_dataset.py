@@ -65,9 +65,7 @@ try:
 
         try:
             question = output_QA_couple.split("Factoid question: ")[-1].split("\n")[0]
-            print(f"Question: {question}")
             answer = output_QA_couple.split("Answer: ")[-1]
-            print(f"Answer: {answer}")
             assert len(answer) < 300, "Answer is too long"
             outputs.append(
                 {
