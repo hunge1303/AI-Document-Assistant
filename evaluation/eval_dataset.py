@@ -4,6 +4,7 @@ import anthropic
 from werkzeug.utils import secure_filename
 from pathlib import Path
 import random
+import pandas as pd
 from services.pdf_parser import extract_pages, create_chunks
 # from services.embeddings import generate_embeddings
 # from services.vector_store_chroma import store_chunks, search_chunks
@@ -17,7 +18,7 @@ def load_prompt(filename: str):
     return (PROMTPS_DIR / filename).read_text(encoding="utf-8")
 
 QA_generation_prompt = load_prompt("generation.md")
-N_GENERATIONS = 2
+N_GENERATIONS = 10
 
 question_groundedness_critique_prompt = load_prompt("groundedness.md")
 
@@ -106,9 +107,23 @@ try:
                         f"{criterion}_eval": eval,
                     }
                 )
-                print(f"{criterion}_score: {score}")
-                print(f"{criterion}_eval: {eval}")
         except Exception as e:
             continue
+
+    pd.set_option("display.max_colwidth", None)
+    generated_questions = pd.DataFrame(outputs)
+
+    print("Evaluation dataset before filtering:")
+    print(generated_questions.shape)
+
+    filtered_questions = generated_questions.loc[
+        (generated_questions["groundedness_score"] >= 4)
+        & (generated_questions["relevance_score"] >= 4)
+        & (generated_questions["standalone_score"] >= 4)
+    ]
+
+    print("=" * 10)
+    print("Evaluation dataset after filtering:")
+    print(filtered_questions.shape)
 except Exception as e:
     print(f"Error: {e}")
