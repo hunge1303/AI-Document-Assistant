@@ -24,5 +24,3 @@ Respond ONLY with a valid JSON object containing exactly two keys in this order:
 - "total_rating": An integer from 1 to 5.
 
 Do not include markdown code fences or any text outside the JSON object.
-
-Question: {question}

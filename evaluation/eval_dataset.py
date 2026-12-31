@@ -26,17 +26,20 @@ question_relevance_critique_prompt = load_prompt("relevance.md")
 
 question_standalone_critique_prompt = load_prompt("standalone.md")
 
-def call_llm(message):
-    model = "claude-sonnet-5-6"
+def call_llm(message, model="claude-sonnet-5-6", system=None):
+    params = {
+        "model": model,
+        "max_tokens" : 2000,
+        "messages": [{
+            "role": "user",
+            "content": message
+        }]
+    }
+
+    if system:
+        params["system"] = system
     try:
-        response = client.messages.create(
-            model=model,
-            max_tokens=2000,
-            messages=[{
-                "role": "user",
-                "content": message
-            }]
-        )
+        response = client.messages.create(**params)
         text = ''.join(block.text for block in response.content if block.type == "text").strip()
     except anthropic.APIError as e:
             print("Something went wrong calling the model")
@@ -54,7 +57,10 @@ try:
     chunks = create_chunks(pages, 0, filename)
     
     for sampled_context in random.sample(chunks, N_GENERATIONS):
-        output_QA_couple = call_llm(QA_generation_prompt.replace("{context}", sampled_context["text"]))
+        output_QA_couple = call_llm(
+            message=f"Context: {sampled_context["text"]}",
+            system=QA_generation_prompt
+            )
         print(output_QA_couple)
 
         try:

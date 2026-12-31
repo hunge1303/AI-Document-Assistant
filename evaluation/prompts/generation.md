@@ -8,8 +8,3 @@ Provide your answer as follows:
 Output:::
 Factoid question: (your factoid question)
 Answer: (your answer to the factoid question)
-
-Now here is the context.
-
-Context: {context}
-Output:::
