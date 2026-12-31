@@ -4,7 +4,6 @@ import anthropic
 from werkzeug.utils import secure_filename
 from pathlib import Path
 import random
-import json
 from services.pdf_parser import extract_pages, create_chunks
 # from services.embeddings import generate_embeddings
 # from services.vector_store_chroma import store_chunks, search_chunks
@@ -26,7 +25,7 @@ question_relevance_critique_prompt = load_prompt("relevance.md")
 
 question_standalone_critique_prompt = load_prompt("standalone.md")
 
-def call_llm(message, model="claude-sonnet-5-6", system=None):
+def call_llm(message, model="claude-haiku-5-5", system=None):
     params = {
         "model": model,
         "max_tokens" : 2000,
@@ -59,9 +58,9 @@ try:
     for sampled_context in random.sample(chunks, N_GENERATIONS):
         output_QA_couple = call_llm(
             message=f"Context: {sampled_context["text"]}",
+            model="claude-sonnet-5-6",
             system=QA_generation_prompt
             )
-        print(output_QA_couple)
 
         try:
             question = output_QA_couple.split("Factoid question: ")[-1].split("\n")[0]
@@ -77,5 +76,23 @@ try:
             )
         except:
             continue
+
+    print("Generating critique for each QA couple")
+    for output in outputs:
+        evaluations = {
+            "groundedness": call_llm(
+                message=f"Context: {output["context"]}\n\nQuestion: {output["question"]}",
+                model="claude-sonnet-5-6",
+                system=question_groundedness_critique_prompt),
+            "relevance": call_llm(
+                message=f"Question: {output["question"]}",
+                system=question_relevance_critique_prompt
+            ),
+            "standalone": call_llm(
+                message=f"Question: {output["question"]}",
+                system=question_standalone_critique_prompt
+            )
+        }
+        print(evaluations)
 except Exception as e:
     print(f"Error: {e}")

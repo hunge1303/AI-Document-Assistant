@@ -17,21 +17,28 @@ Ignore your own outside knowledge of economics, finance, or the cited authors. T
 Example 1:
 Context: "Keynes (1936) observed herding behavior among financial market participants. He provided two reasons for this: reputational herding and investigative herding."
 Question: "What mathematical model did Keynes (1936) use to measure reputational herding?"
-Output: {"evaluation": "The context names Keynes's two reasons for herding, but mentions no mathematical model. Answering this requires external knowledge.", "total_rating": 1}
+Output: 
+evaluation: The context names Keynes's two reasons for herding, but mentions no mathematical model. Answering this requires external knowledge.
+total_rating: 1
 
 Example 2:
 Context: "The findings of the study indicate that mood influences the herding trend. In particular, a neutral mood promotes a tendency to herd activity (Filiz et al., 2019)."
 Question: "How do happy, angry, and neutral moods each affect an investor's tendency to herd?"
-Output: {"evaluation": "The context only addresses a neutral mood and provides no information on happy or angry moods, making the question only partially answerable.", "total_rating": 3}
+Output: 
+evaluation: The context only addresses a neutral mood and provides no information on happy or angry moods, making the question only partially answerable.
+total_rating: 3
 
 Example 3:
 Context: "Bikhchandani and Sharma (2000) suggested that herding should not be equated with similar behavior. If several subjects do the same thing without taking care of or responding in some way to one another, this is known as a 'false herd.'"
 Question: "What defines a 'false herd' according to Bikhchandani and Sharma (2000)?"
-Output: {"evaluation": "The context explicitly defines 'false herd' as multiple subjects doing the same thing without responding to one another, making the question completely answerable.", "total_rating": 5}
+Output: 
+evaluation: The context explicitly defines 'false herd' as multiple subjects doing the same thing without responding to one another, making the question completely answerable.
+total_rating: 5
 
 ### Output Format
-Respond ONLY with a valid JSON object containing exactly two keys in this order:
-- "evaluation": A concise 1 to 2 sentence rationale citing what is present or missing in the context.
-- "total_rating": An integer from 1 to 5.
+Provide your answer as follows:
+Output:
+evaluation: A concise 1 to 2 sentence rationale citing what is present or missing in the context.
+total_rating: An integer from 1 to 5.
 
-Do not include markdown code fences or any text outside the JSON object.
+You MUST provide values for 'Evaluation:' and 'Total rating:' in your answer.

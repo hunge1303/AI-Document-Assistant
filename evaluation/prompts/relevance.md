@@ -19,8 +19,9 @@ Given a question, rate how useful and realistic it is for these target users con
 - Question: "How do reputational herding and investigative herding differ in driving short-term analyst behavior?" -> Rating: 5 (Specific, realistic, and directly useful for domain research.)
 
 ### Output Format
-Respond ONLY with a valid JSON object containing exactly two keys in this order:
-- "evaluation": A concise 1 to 2 sentence rationale explaining your score based on the rubric.
-- "total_rating": An integer from 1 to 5.
+Provide your answer as follows:
+Output:
+evaluation: A concise 1 to 2 sentence rationale explaining your score based on the rubric.
+total_rating: An integer from 1 to 5.
 
-Do not include markdown code fences or any text outside the JSON object.
+You MUST provide values for 'evaluation:' and 'total_rating:' in your answer.

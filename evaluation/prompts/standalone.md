@@ -18,19 +18,26 @@ Give a `total_rating` from 1 to 5 using the rubric below.
 
 Example 1:
 Question: "According to the passage, what are the two main reasons he provided for herding among financial analysts?"
-Output: {"evaluation": "Explicitly references 'the passage' and uses an unresolved pronoun ('he'), making it impossible to understand without the source chunk.", "total_rating": 1}
+Output: 
+evaluation: Explicitly references 'the passage' and uses an unresolved pronoun ('he'), making it impossible to understand without the source chunk.
+total_rating: 1
 
 Example 2:
 Question: "What did the 2017 study conclude about herding and market volatility?"
-Output: {"evaluation": "Readable, but 'the 2017 study' is ambiguous without naming the author (Litimi) or the French stock market, which hurts standalone retrieval.", "total_rating": 3}
+Output: 
+evaluation: Readable, but 'the 2017 study' is ambiguous without naming the author (Litimi) or the French stock market, which hurts standalone retrieval.
+total_rating: 3
 
 Example 3:
 Question: "How does information asymmetry in emerging markets influence the likelihood of investor herd behavior?"
-Output: {"evaluation": "Completely self-contained and unambiguous; standard finance terms like 'information asymmetry' and 'emerging markets' are clear without extra context.", "total_rating": 5}
+Output: 
+evaluation: Completely self-contained and unambiguous; standard finance terms like 'information asymmetry' and 'emerging markets' are clear without extra context.
+total_rating: 5
 
 ### Output Format
-Respond ONLY with a valid JSON object containing exactly two keys in this order:
-- "evaluation": A concise 1 to 2 sentence rationale explaining whether any context is missing or assumed.
-- "total_rating": An integer from 1 to 5.
+Provide your answer as follows:
+Output:
+evaluation: A concise 1 to 2 sentence rationale explaining whether any context is missing or assumed.
+total_rating: An integer from 1 to 5.
 
-Do not include markdown code fences or any text outside the JSON object.
+You MUST provide values for 'evaluation:' and 'total_rating:' in your answer.
