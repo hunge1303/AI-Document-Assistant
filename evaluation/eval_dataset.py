@@ -5,6 +5,7 @@ from werkzeug.utils import secure_filename
 from pathlib import Path
 import random
 import pandas as pd
+import json
 from services.pdf_parser import extract_pages, create_chunks
 # from services.embeddings import generate_embeddings
 # from services.vector_store_chroma import store_chunks, search_chunks
@@ -18,7 +19,7 @@ def load_prompt(filename: str):
     return (PROMTPS_DIR / filename).read_text(encoding="utf-8")
 
 QA_generation_prompt = load_prompt("generation.md")
-N_GENERATIONS = 10
+N_GENERATIONS = 150
 
 question_groundedness_critique_prompt = load_prompt("groundedness.md")
 
@@ -55,7 +56,8 @@ try:
     pages = extract_pages(path)
 
     chunks = create_chunks(pages, 0, filename)
-    
+
+    print(f"Generating {N_GENERATIONS} QA pairs from the document")
     for sampled_context in random.sample(chunks, N_GENERATIONS):
         output_QA_couple = call_llm(
             message=f"Context: {sampled_context["text"]}",
@@ -122,8 +124,13 @@ try:
         & (generated_questions["standalone_score"] >= 4)
     ]
 
-    print("=" * 10)
+    print("=" * 20)
     print("Evaluation dataset after filtering:")
     print(filtered_questions.shape)
+
+    output_path = os.path.join("evaluation/QA_Sets", "evaluation_dataset.json")
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    print(f"Saving evaluation dataset to {output_path}")
+    filtered_questions.to_json(output_path, orient="records", force_ascii=False)
 except Exception as e:
     print(f"Error: {e}")

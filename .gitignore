@@ -28,3 +28,6 @@ Architecture/
 
 #test file
 services/llm_service_cached_chat.py
+
+#evaluation dataset
+evaluation/QA_Sets
